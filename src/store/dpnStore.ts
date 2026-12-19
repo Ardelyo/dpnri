@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useUserStore } from './useUserStore';
 import { SAMPLE_OPINIONS, ACTIVE_SESSION, PAST_SESSIONS } from '../constants/opinions';
 import { 
   Opinion, 
@@ -11,37 +12,24 @@ import {
   createNewOpinion 
 } from '../utils/opinion-logic';
 
-// Determine correct initial screen from user store (localStorage read)
+// Pilih layar awal dari state pengguna yang tersimpan (satu sumber: useUserStore).
 function getInitialScreen(): Screen {
-  const savedProvinsi = typeof window !== 'undefined' ? localStorage.getItem('dpn_provinsi') : null;
-  const userRaw = typeof window !== 'undefined' ? localStorage.getItem('dpn-user-state') : null;
-  if (userRaw) {
-    try {
-      const user = JSON.parse(userRaw);
-      if (user.isLoggedIn && user.provinceId && user.hasCompletedOnboarding) return 'room';
-      if (user.isLoggedIn && !user.provinceId) return 'onboarding';
-    } catch {}
-  }
-  if (savedProvinsi) return 'room';
+  const { isLoggedIn, provinceId, hasCompletedOnboarding } = useUserStore.getState();
+  if (isLoggedIn && provinceId && hasCompletedOnboarding) return 'room';
+  if (isLoggedIn && !provinceId) return 'onboarding';
   return 'landing';
 }
 
-const savedProvinsi = typeof window !== 'undefined' ? localStorage.getItem('dpn_provinsi') : null;
-
-export const useDPNStore = create<DPNState>((set: any, get: any) => ({
+export const useDPNStore = create<DPNState>((set, get) => ({
   screen: getInitialScreen(),
   setScreen: (s: Screen) => set({ screen: s }),
 
-  userProvinsi: savedProvinsi,
+  userProvinsi: useUserStore.getState().provinceName,
   setUserProvinsi: (p: string) => {
-    localStorage.setItem('dpn_provinsi', p);
     set({ userProvinsi: p });
   },
 
-  activeSession: {
-    ...ACTIVE_SESSION,
-    pertanyaan: "Haruskah pendidikan dari SD hingga perguruan tinggi di Indonesia sepenuhnya gratis dan dibiayai negara?",
-  } as Session,
+  activeSession: ACTIVE_SESSION as Session,
 
   pastSessions: PAST_SESSIONS as Session[],
 
@@ -78,3 +66,10 @@ export const useDPNStore = create<DPNState>((set: any, get: any) => ({
 
   hasVoted: false,
 }));
+
+// Jaga userProvinsi tetap sinkron dengan useUserStore (mis. setelah logout).
+useUserStore.subscribe((state, prev) => {
+  if (state.provinceName !== prev.provinceName) {
+    useDPNStore.setState({ userProvinsi: state.provinceName });
+  }
+});

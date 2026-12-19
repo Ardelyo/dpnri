@@ -14,15 +14,15 @@ const LEGAL_CONTENT: Record<LegalDocType, LegalDocContent> = {
     sections: [
       {
         title: 'Bukan Lembaga Negara',
-        content: 'Dewan Perwakilan Netizen (DPN) adalah platform aspirasi digital independen dan BUKAN merupakan bagian dari lembaga pemerintah, DPR RI, atau instansi kenegaraan resmi Republik Indonesia. Segala aktivitas di platform ini merupakan inisiatif sipil untuk menyuarakan aspirasi publik.'
+        content: 'Dewan Perwakilan Netizen (DPN) adalah proyek konsep/prototipe independen dan BUKAN bagian dari lembaga pemerintah, DPR RI, atau instansi kenegaraan resmi Republik Indonesia. Istilah seperti "sidang", "putusan", dan "risalah" dipakai sebagai bahasa desain, bukan klaim kewenangan.'
       },
       {
         title: 'Hasil Pemungutan Suara',
-        content: 'Hasil voting dan statistik yang ditampilkan di platform ini bersifat representatif terhadap pengguna platform DPN saja dan tidak memiliki kekuatan hukum formal dalam proses pengambilan keputusan kenegaraan di dunia nyata.'
+        content: 'Saat ini seluruh angka suara adalah DATA CONTOH dan hasil input lokal di perangkatmu. Hasil tidak mewakili survei ilmiah maupun seluruh rakyat Indonesia, dan tidak memiliki kekuatan hukum apa pun.'
       },
       {
         title: 'Tanggung Jawab Konten',
-        content: 'Opini dan komentar yang disampaikan oleh pengguna adalah tanggung jawab pribadi masing-masing individu. DPN berhak menghapus konten yang melanggar hukum atau mengandung unsur SARA.'
+        content: 'Opini dan komentar yang disampaikan oleh pengguna adalah tanggung jawab pribadi masing-masing individu. Setelah layanan sungguhan berjalan, DPN berhak menghapus konten yang melanggar hukum atau mengandung unsur SARA.'
       }
     ]
   },
@@ -31,15 +31,15 @@ const LEGAL_CONTENT: Record<LegalDocType, LegalDocContent> = {
     sections: [
       {
         title: 'Data yang Kami Kumpulkan',
-        content: 'Kami mengumpulkan data minimal yang diperlukan untuk verifikasi akun, mencakup alamat email, nama tampilan (opsional), dan data provinsi untuk statistik agregat pemetaan suara.'
+        content: 'Versi demo ini tidak memiliki server dan tidak mengirim data ke pihak mana pun. Yang tersimpan hanya di browser perangkatmu (localStorage): status masuk simulasi, provinsi pilihan, dan riwayat suara demo. Font dimuat dari Google Fonts, sehingga Google dapat menerima alamat IP-mu.'
       },
       {
         title: 'Kerahasiaan Suara',
-        content: 'Pilihan suara Anda (Setuju/Abstain/Tolak) disimpan secara aman. Secara publik, suara Anda akan ditampilkan sebagai anonim kecuali jika Anda secara eksplisit membagikan kartu suara Anda ke platform lain.'
+        content: 'Pilihan suaramu hanya disimpan di perangkat ini dan akan hilang bila data browser dihapus. Kartu suara baru terbagikan jika kamu sendiri yang membagikannya.'
       },
       {
         title: 'Keamanan Data',
-        content: 'Kami menggunakan enkripsi standar industri untuk melindungi data Anda dari akses yang tidak sah. Kami tidak menjual data pribadi Anda kepada pihak ketiga manapun.'
+        content: 'Karena belum ada penyimpanan di server, tidak ada data pribadi yang kami kumpulkan. Sebelum layanan sungguhan diluncurkan, kebijakan ini akan diganti dengan versi yang menjelaskan data apa yang dikumpulkan, tujuan, retensi, dan cara menghapusnya sesuai UU PDP.'
       }
     ]
   },
@@ -48,11 +48,11 @@ const LEGAL_CONTENT: Record<LegalDocType, LegalDocContent> = {
     sections: [
       {
         title: 'Ketentuan Pengguna',
-        content: 'Pengguna wajib memberikan informasi yang jujur saat pendaftaran, terutama mengenai asal wilayah (provinsi) untuk menjaga integritas data statistik nasional.'
+        content: 'Pilih provinsi sesuai domisilimu agar tampilan peta dan hemicycle tetap bermakna.'
       },
       {
         title: 'Etika Berpendapat',
-        content: 'Pengguna dilarang menggunakan bahasa kasar, melakukan perundungan, atau menyebarkan hoaks dalam kolom aspirasi/opini sidang. Pelanggaran berat dapat mengakibatkan penangguhan akun.'
+        content: 'Pengguna dilarang menggunakan bahasa kasar, melakukan perundungan, atau menyebarkan hoaks dalam kolom aspirasi/opini sidang. Setelah layanan sungguhan berjalan, pelanggaran berat dapat mengakibatkan penangguhan akun.'
       },
       {
         title: 'Pembaruan Layanan',

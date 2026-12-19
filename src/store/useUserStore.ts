@@ -36,9 +36,6 @@ interface UserState {
   // Votes cache (key = sidang nomor as string)
   votes: Record<string, VoteRecord>;
 
-  // Device
-  deviceFingerprint: string | null;
-
   // Toast
   toast: ToastOptions | null;
 
@@ -50,7 +47,6 @@ interface UserState {
   recordVote: (sidangNomor: string, data: VoteRecord) => void;
   hasVotedOn: (sidangNomor: string) => boolean;
   getVote: (sidangNomor: string) => VoteRecord | null;
-  setDeviceFingerprint: (fp: string) => void;
   showToast: (message: string, type?: ToastOptions['type']) => void;
   hideToast: () => void;
 }
@@ -66,7 +62,19 @@ function loadFromStorage(): Partial<UserState> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
-    return JSON.parse(raw);
+    const data: unknown = JSON.parse(raw);
+    if (typeof data !== 'object' || data === null) return {};
+    const d = data as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === 'string' ? v : null);
+    return {
+      isLoggedIn: d.isLoggedIn === true,
+      userId: str(d.userId),
+      authMethod: d.authMethod === 'google' || d.authMethod === 'magic_link' ? d.authMethod : null,
+      provinceId: str(d.provinceId),
+      provinceName: str(d.provinceName),
+      hasCompletedOnboarding: d.hasCompletedOnboarding === true,
+      votes: typeof d.votes === 'object' && d.votes !== null ? (d.votes as Record<string, VoteRecord>) : {},
+    };
   } catch {
     return {};
   }
@@ -82,7 +90,6 @@ function saveToStorage(state: Partial<UserState>) {
     provinceName: state.provinceName,
     hasCompletedOnboarding: state.hasCompletedOnboarding,
     votes: state.votes,
-    deviceFingerprint: state.deviceFingerprint,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
 }
@@ -92,6 +99,7 @@ function saveToStorage(state: Partial<UserState>) {
 // ─────────────────────────────────────────────
 
 const persisted = loadFromStorage();
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const useUserStore = create<UserState>((set, get) => ({
   // Initial state (merged from storage)
@@ -102,7 +110,6 @@ export const useUserStore = create<UserState>((set, get) => ({
   provinceName: persisted.provinceName ?? null,
   hasCompletedOnboarding: persisted.hasCompletedOnboarding ?? false,
   votes: persisted.votes ?? {},
-  deviceFingerprint: persisted.deviceFingerprint ?? null,
   toast: null,
 
   login(data) {
@@ -155,15 +162,10 @@ export const useUserStore = create<UserState>((set, get) => ({
     return get().votes[sidangNomor] ?? null;
   },
 
-  setDeviceFingerprint(fp) {
-    const next = { deviceFingerprint: fp };
-    set(next);
-    saveToStorage({ ...get(), ...next });
-  },
-
   showToast(message, type = 'default') {
+    if (toastTimer) clearTimeout(toastTimer);
     set({ toast: { message, type } });
-    setTimeout(() => get().hideToast(), 3000);
+    toastTimer = setTimeout(() => get().hideToast(), 3000);
   },
 
   hideToast() {
@@ -184,7 +186,5 @@ export function mockLogin() {
 
 export function mockReset() {
   localStorage.removeItem('dpn-user-state');
-  // Also clear dpn_provinsi used by old store
-  localStorage.removeItem('dpn_provinsi');
   window.location.reload();
 }
