@@ -85,6 +85,7 @@ export const BottomNav: React.FC = () => {
         return (
           <button
             key={item.key}
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => setScreen(item.screen as DPNState['screen'])}
             style={{
               flex: 1,

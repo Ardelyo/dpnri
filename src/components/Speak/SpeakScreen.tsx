@@ -44,7 +44,11 @@ export const SpeakScreen: React.FC = () => {
     if (!isLoggedIn) {
       setScreen('auth');
     }
-  }, []);
+  }, [isLoggedIn, setScreen]);
+
+  // Timer transisi ke layar postvote; dibersihkan bila komponen dilepas.
+  const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (navTimer.current) clearTimeout(navTimer.current); }, []);
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -74,7 +78,7 @@ export const SpeakScreen: React.FC = () => {
     setStatus('success');
     showToast('Suaramu tercatat!', 'success');
     // Small delay so user sees the success state before transition
-    setTimeout(() => setScreen('postvote'), 800);
+    navTimer.current = setTimeout(() => setScreen('postvote'), 800);
   };
 
   return (

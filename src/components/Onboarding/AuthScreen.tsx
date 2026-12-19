@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useUserStore } from '../../store/useUserStore';
 import { useDPNStore } from '../../store/dpnStore';
 
@@ -34,6 +34,8 @@ export const AuthScreen: React.FC = () => {
   const [sentEmail, setSentEmail] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
   const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => () => { if (cooldownRef.current) clearInterval(cooldownRef.current); }, []);
 
   const goAfterLogin = () => {
     if (!provinceId) {
@@ -111,6 +113,7 @@ export const AuthScreen: React.FC = () => {
           padding: '0', textAlign: 'left', marginTop: '8px',
           WebkitTapHighlightColor: 'transparent',
         }}
+        aria-label="Kembali ke halaman awal"
       >
         ← Kembali
       </button>
@@ -133,7 +136,7 @@ export const AuthScreen: React.FC = () => {
           fontSize: '13px', color: 'var(--text-secondary)',
           fontFamily: 'var(--font-ui)', margin: 0, lineHeight: 1.6,
         }}>
-          Satu akun, satu suara. Agar setiap suara berarti.
+          Prototipe demo. Verifikasi akun sungguhan belum aktif.
         </p>
       </div>
 
@@ -199,7 +202,7 @@ export const AuthScreen: React.FC = () => {
               cursor: 'pointer',
             }}
           >
-            [Dev] Simulasi klik link masuk →
+            [DEMO] Simulasikan klik link masuk →
           </button>
         </div>
       ) : (
@@ -296,7 +299,7 @@ export const AuthScreen: React.FC = () => {
         fontFamily: 'var(--font-ui)', textAlign: 'center',
         margin: '32px auto 40px', maxWidth: '280px', lineHeight: 1.6,
       }}>
-        Kami hanya menyimpan ID akunmu (di-hash). Nama, foto, dan data pribadimu tidak disimpan.
+        Mode DEMO: masuk ini simulasi dan tidak mengirim email. Belum ada server; datamu hanya tersimpan di perangkat ini.
       </p>
     </div>
   );
