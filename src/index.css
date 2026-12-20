@@ -1,11 +1,2 @@
-@import "tailwindcss";
-
-/* 
-   DPN RI — MODULAR CSS ARCHITECTURE v2.1
-   Broken down for better maintainability.
-*/
-
-@import "./styles/tokens.css";
-@import "./styles/base.css";
-@import "./styles/components.css";
-@import "./styles/animations.css";
+@import "tailwindcss/preflight";
+@import "./styles/malam.css";
