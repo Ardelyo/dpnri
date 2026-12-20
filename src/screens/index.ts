@@ -1,9 +1,11 @@
 import type { FC } from 'react';
 import type { ScreenId, TabId } from '../domain/types';
-import { Placeholder } from './Placeholder';
+import { Peta } from './peta/Peta';
+import { PetaProv } from './peta/PetaProv';
 
 export interface ScreenDef { C: FC; tab?: TabId; head: string }
 
 export const SCREENS: Partial<Record<ScreenId, ScreenDef>> = {
-  peta: { C: Placeholder, tab: 'peta', head: 'Situasi hari ini' },
+  peta: { C: Peta, tab: 'peta', head: 'Situasi hari ini' },
+  'peta-prov': { C: PetaProv, head: 'Provinsi' },
 };
