@@ -16,7 +16,7 @@ describe('primitif UI', () => {
     expect(container.querySelectorAll('use.pv')).toHaveLength(38);
     expect(container.querySelectorAll('pattern')).toHaveLength(1);
     expect(container.querySelectorAll('use.pv.none').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceh' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Aceh/ }));
     expect(onProv).toHaveBeenCalledWith('Aceh');
   });
 

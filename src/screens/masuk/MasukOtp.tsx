@@ -22,7 +22,7 @@ export function MasukOtp() {
   };
   const onChange = (i: number, raw: string) => {
     const d = raw.replace(/\D/g, '');
-    if (d.length >= 6) return fill(0, d.slice(0, 6)); // isi otomatis dari SMS
+    if (d.length >= 6) return fill(0, d.slice(-6)); // isi otomatis dari SMS
     const next = [...cells]; next[i] = d.slice(-1);
     commit(next, d ? i + 1 : undefined);
   };
@@ -30,7 +30,7 @@ export function MasukOtp() {
     const d = e.clipboardData.getData('text').replace(/\D/g, '');
     if (!d) return;
     e.preventDefault();
-    fill(d.length >= 6 ? 0 : i, d.slice(0, 6));
+    fill(d.length >= 6 ? 0 : i, d.slice(-6));
   };
   const onKey = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !cells[i] && i > 0) { e.preventDefault(); refs.current[i - 1]?.focus(); }
@@ -45,7 +45,7 @@ export function MasukOtp() {
       <div className="otp field">
         {cells.map((c, i) => (
           <input key={i} ref={el => { refs.current[i] = el; }} type="text" inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'}
-            aria-label={`Digit ${i + 1}`} value={c} onChange={e => onChange(i, e.target.value)}
+            aria-label={`Digit ${i + 1}`} value={c} onFocus={e => e.target.select()} onChange={e => onChange(i, e.target.value)}
             onPaste={e => onPaste(i, e)} onKeyDown={e => onKey(i, e)} />
         ))}
       </div>

@@ -10,16 +10,17 @@ import { Chamber, ClosedBtn, Picks, STANCE_ICON, STANCE_PICK, SidHead, useSidang
 
 export function SidangDengar() {
   const sd = useSidang('s21');
-  const { auth, sikap, dukungP, kirimSikap, dukungPendapat, go } = useApp();
+  const { auth, sikap, dukungP, draf, setDraf, kirimSikap, dukungPendapat, go } = useApp();
   const mine = sikap[sd.id];
   const [edit, setEdit] = useState(false);
-  const [k, setK] = useState<Stance | undefined>(undefined);
-  const [text, setText] = useState('');
+  const k = draf[sd.id]?.k, text = draf[sd.id]?.text ?? '';
+  const setK = (v: Stance) => setDraf(sd.id, { k: v, text });
+  const setText = (t: string) => setDraf(sd.id, { k, text: t });
   const open = sd.stage === 'dengar';
   const ok = !!k && reasonValid(text);
 
-  const startEdit = () => { setK(mine!.k); setText(mine!.text); setEdit(true); };
-  const send = () => { if (!k || !ok) return; kirimSikap(sd.id, k, text); setEdit(false); setK(undefined); setText(''); };
+  const startEdit = () => { setDraf(sd.id, { k: mine!.k, text: mine!.text }); setEdit(true); };
+  const send = () => { if (!k || !ok) return; kirimSikap(sd.id, k, text); setEdit(false); };
 
   let form;
   if (!open) {

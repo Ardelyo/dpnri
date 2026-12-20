@@ -4,6 +4,7 @@ import { MAP } from '../data/mapPaths';
 import { provLabel } from '../data/demo';
 import { fillOf } from './fill';
 import { HatchDefs } from './HatchDefs';
+import { STANCE_LABEL } from './stance';
 
 interface Props { suara: Record<string, Tally>; mine?: string; sel?: string; onProv?: (p: string) => void; children?: React.ReactNode }
 
@@ -24,7 +25,7 @@ export function ProvMap({ suara, mine, sel, onProv, children }: Props) {
           return (
             <use key={p.n} href={`#pv${i}`} className={`pv ${f.cls}${p.n === mine ? ' mine' : ''}${p.n === sel ? ' sel' : ''}`}
               style={{ '--k': f.k } as CSSProperties} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
-              aria-label={provLabel(p.n)} onClick={act} onKeyDown={act ? key(act) : undefined} />
+              aria-label={`${provLabel(p.n)} · ${STANCE_LABEL[f.cls as 's' | 'c' | 't' | 'none']}`} aria-current={p.n === mine ? 'true' : undefined} onClick={act} onKeyDown={act ? key(act) : undefined} />
           );
         })}
         {m && <g className="mypin" transform={`translate(${m.x},${m.y})`}><circle r="9" /><circle r="3.5" className="dot" /></g>}

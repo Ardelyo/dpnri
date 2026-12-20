@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { Sidang, Stance } from '../../domain/types';
 import { DEMO, sidangById } from '../../data/demo';
 import { suaraOf, useApp } from '../../store/app';
@@ -28,8 +29,9 @@ export function StageSteps({ sd }: { sd: Sidang }) {
 }
 
 export function SidHead({ sd }: { sd: Sidang }) {
-  const { auth, sikap } = useApp();
+  const { auth, sikap, putusan } = useApp();
   const n = sumTally(suaraOf({ auth, sikap }, sd.id));
+  if (sd.stage === 'putusan' && auth && putusan[sd.id]) n[putusan[sd.id]] += 1; // sama dengan gauge
   return (
     <>
       <StageSteps sd={sd} />
@@ -63,11 +65,21 @@ export function Chamber({ sd }: { sd: Sidang }) {
 export function Picks<K extends string>({ value, onPick, labels, icons, disabled = false, label }: {
   value?: K; onPick: (k: K) => void; labels: Record<K, string>; icons: Record<K, Stance>; disabled?: boolean; label: string;
 }) {
+  const keys = Object.keys(labels) as K[];
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const active = value ?? keys[0];
+  const onKey = (i: number, e: KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d || disabled) return;
+    e.preventDefault();
+    const j = (i + d + keys.length) % keys.length;
+    onPick(keys[j]); refs.current[j]?.focus();
+  };
   return (
     <div className="picks" role="radiogroup" aria-label={label}>
-      {(Object.keys(labels) as K[]).map(k => (
-        <button key={k} className={`pick ${icons[k]}${value === k ? ' on' : ''}`} role="radio" aria-checked={value === k}
-          disabled={disabled} onClick={() => onPick(k)}>
+      {keys.map((k, i) => (
+        <button key={k} ref={el => { refs.current[i] = el; }} className={`pick ${icons[k]}${value === k ? ' on' : ''}`} role="radio"
+          aria-checked={value === k} tabIndex={k === active ? 0 : -1} disabled={disabled} onClick={() => onPick(k)} onKeyDown={e => onKey(i, e)}>
           <Icon name={icons[k]} />{labels[k]}
         </button>
       ))}

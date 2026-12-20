@@ -4,6 +4,7 @@ import { MAP } from '../data/mapPaths';
 import { provLabel } from '../data/demo';
 import { fillOf } from './fill';
 import { HatchDefs } from './HatchDefs';
+import { STANCE_LABEL } from './stance';
 
 /** 38 kursi setengah lingkaran, satu per provinsi, urut barat → timur. */
 export const SEATS = (() => {
@@ -26,7 +27,7 @@ export function Hall({ suara, mine, onProv }: { suara: Record<string, Tally>; mi
           return (
             <circle key={s.n} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r="16" className={`seat pv ${f.cls}${s.n === mine ? ' mine' : ''}`}
               style={{ '--k': f.k } as CSSProperties} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
-              aria-label={provLabel(s.n)} onClick={act}
+              aria-label={`${provLabel(s.n)} · ${STANCE_LABEL[f.cls as 's' | 'c' | 't' | 'none']}`} aria-current={s.n === mine ? 'true' : undefined} onClick={act}
               onKeyDown={act ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } } : undefined} />
           );
         })}

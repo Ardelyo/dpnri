@@ -25,7 +25,7 @@ export function SidangList() {
   return (
     <>
       <h1 className="h1">Sidang</h1>
-      <p className="lede">Satu topik, tiga tahap: dengar pendapat (7 hari), rumusan (4 hari), putusan (3 hari). Hasilnya dikirim ke DPR.</p>
+      <p className="lede">Satu topik, tiga tahap: dengar pendapat (7 hari), rumusan (4 hari), putusan (3 hari). Hasilnya akan dikirim ke DPR.</p>
       <p className="kicker">Berjalan</p>
       <ul className="list">{DEMO.sidang.filter(x => x.stage !== 'selesai').map(row)}</ul>
       <p className="kicker sec">Selesai</p>

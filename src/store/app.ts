@@ -24,6 +24,7 @@ interface Data {
   putusan: Record<string, Stance>;
   dukungP: string[]; dukungU: string[]; usulanSaya: Usulan[]; tagihan: string[]; lapor_: string[];
   toast: { msg: string; n: number } | null;
+  draf: Record<string, { k?: Stance; text: string }>;
 }
 interface Actions {
   go(id: ScreenId, params?: Params, opts?: { replace?: boolean }): void;
@@ -36,6 +37,7 @@ interface Actions {
   ubahDomisili(prov?: string): void;
   logout(): void;
   setSid(sid: string): void;
+  setDraf(sid: string, d: { k?: Stance; text: string } | null): void;
   kirimSikap(sid: string, k: Stance, text: string): void;
   nilaiButir(key: string, v: ButirVote): void;
   kirimPutusan(sid: string, k: Stance): void;
@@ -51,7 +53,7 @@ export type AppState = Data & Actions;
 const emptyLogin = (): LoginDraft => ({ phone: '', otp: '', prov: '', kab: '', name: '' });
 const initialData = (): Data => ({
   cur: 'peta', params: {}, stack: [], next: null, auth: null, login: emptyLogin(), sid: 's21',
-  sikap: {}, butir: {}, putusan: {}, dukungP: [], dukungU: [], usulanSaya: [], tagihan: [], lapor_: [], toast: null,
+  sikap: {}, butir: {}, putusan: {}, dukungP: [], dukungU: [], usulanSaya: [], tagihan: [], lapor_: [], toast: null, draf: {},
 });
 
 let historyBound = false;
@@ -157,11 +159,17 @@ export const useApp = create<AppState>()(persist((set, get) => {
       get().notify('Kamu sudah keluar.');
     },
     setSid(sid) { set({ sid }); },
+    setDraf(sid, d) {
+      const draf = { ...get().draf };
+      if (d) draf[sid] = d; else delete draf[sid];
+      set({ draf });
+    },
 
     kirimSikap(sid, k, text) {
       if (!need('kirimSikap', [sid, k, text])) return;
       const prev = get().sikap[sid];
       set({ sikap: { ...get().sikap, [sid]: { k, text: text.trim() } } });
+      get().setDraf(sid, null);
       const prov = provLabel(get().auth!.prov);
       get().notify(prev && prev.k === k ? 'Sikapmu tidak berubah.' : `Tangan terangkat. Kursi ${prov} ikut menghitung.`);
     },

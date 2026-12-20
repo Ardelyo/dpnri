@@ -13,7 +13,7 @@ export function JejakList() {
   return (
     <>
       <h1 className="h1">Jejak aspirasi</h1>
-      <p className="lede">Setiap hasil sidang dikirim ke komisi DPR yang membidangi. Di sini kamu lihat sampai mana, dan siapa yang belum menjawab.</p>
+      <p className="lede">Dalam konsep ini, setiap hasil sidang dikirim ke komisi DPR yang membidangi. Di sini kamu lihat sampai mana, dan siapa yang belum menjawab.</p>
       <div className="chips">
         {FILTERS.map(([k, l]) => <button key={k} className={`chip${f === k ? ' on' : ''}`} aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>)}
       </div>
