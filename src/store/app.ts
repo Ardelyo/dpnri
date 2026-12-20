@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { ScreenId, Stance, Tally, Usulan, Wakil } from '../domain/types';
+import { usulanReady } from '../domain/rules';
 import { DEMO, dapilOf, provLabel, suaraSidang, wakilById } from '../data/demo';
 
 export type Params = Record<string, string>;
@@ -151,7 +152,8 @@ export const useApp = create<AppState>()(persist((set, get) => {
     dukungUsulan(uid) {
       if (!need('dukungUsulan', [uid])) return;
       if (!get().dukungU.includes(uid)) set({ dukungU: [...get().dukungU, uid] });
-      get().notify('Dukunganmu tercatat.');
+      const u = [...get().usulanSaya, ...DEMO.usulan].find(x => x.id === uid);
+      get().notify(u && usulanReady(usulanState(get(), u)) ? 'Usulan ini mencapai syarat. Menunggu cek admin.' : 'Dukunganmu tercatat.');
     },
     tulisUsulan(judul, komisi) {
       if (!need('tulisUsulan', [judul, komisi])) return;
@@ -201,6 +203,13 @@ export function suaraOf(s: Pick<Data, 'auth' | 'sikap'>, sid: string): Record<st
   if (!s.auth || !mine || !base[s.auth.prov]) return base;
   const v = base[s.auth.prov];
   return { ...base, [s.auth.prov]: { ...v, [mine.k]: v[mine.k] + 1 } };
+}
+
+/** Dukungan usulan + dukunganmu (provinsimu ikut dihitung). */
+export function usulanState(s: Pick<Data, 'auth' | 'dukungU'>, u: Usulan): { support: number; provinces: string[]; nprov: number; mine: boolean } {
+  const mine = s.dukungU.includes(u.id);
+  const provinces = mine && s.auth ? [...u.provinces, s.auth.prov] : u.provinces;
+  return { support: u.support + (mine ? 1 : 0), provinces, nprov: new Set(provinces).size, mine };
 }
 
 /** Jumlah warga yang menagih wakil ini: data + kamu (sekali, apa pun risalahnya). */
