@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { resetApp, suaraOf } from '../../store/app';
@@ -35,6 +35,7 @@ describe('Dengar pendapat', () => {
     expect(S().cur).toBe('masuk-hp');
     loginAs();
     expect(S().cur).toBe('sidang-dengar');
+    await waitFor(() => expect(S().sikap.s21).toBeDefined());
     expect(S().sikap.s21).toEqual({ k: 'c', text: 'a'.repeat(19) + 'b' });
     expect(screen.getByText('Sikapmu tercatat')).toBeInTheDocument();
     expect(screen.getByText('Kamu')).toBeInTheDocument();
@@ -69,7 +70,7 @@ describe('Dengar pendapat', () => {
     expect(kirim).toBeDisabled();
     await userEvent.click(screen.getByRole('radio', { name: /Spam atau iklan/ }));
     await userEvent.click(kirim);
-    expect(S().cur).toBe('sidang-dengar');
+    await waitFor(() => expect(S().cur).toBe('sidang-dengar'));
     expect(S().lapor_).toContain('p1');
     expect(screen.getByRole('status')).toHaveTextContent('Laporan terkirim');
   });

@@ -3,6 +3,7 @@ import type { Tally } from '../domain/types';
 import { MAP } from '../data/mapPaths';
 import { provLabel } from '../data/demo';
 import { fillOf } from './fill';
+import { HatchDefs } from './HatchDefs';
 
 interface Props { suara: Record<string, Tally>; mine?: string; sel?: string; onProv?: (p: string) => void; children?: React.ReactNode }
 
@@ -15,9 +16,7 @@ export function ProvMap({ suara, mine, sel, onProv, children }: Props) {
       <svg className="map" viewBox="0 -8 1000 388" role="group" aria-label="Peta sikap 38 provinsi">
         <defs>
           {MAP.p.map((p, i) => <path key={p.n} id={`pv${i}`} d={p.d} />)}
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" className="hatch-bg" /><line x1="0" y1="0" x2="0" y2="6" className="hatch-ln" />
-          </pattern>
+          <HatchDefs />
         </defs>
         {MAP.p.map((p, i) => {
           const f = fillOf(suara[p.n]);

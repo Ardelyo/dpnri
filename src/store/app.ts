@@ -55,6 +55,31 @@ const initialData = (): Data => ({
 });
 
 let historyBound = false;
+/** Berapa langkah riwayat browser yang sedang kita mundurkan sendiri, dan apa yang dijalankan sesudahnya. */
+let skipPop = false;
+let afterPop: (() => void) | null = null;
+const histState = () => ({ dpn: useApp.getState().cur, i: useApp.getState().stack.length });
+/** Operasi riwayat yang menunggu: selama kita memundurkan riwayat sendiri, push/replace berikutnya diantrekan. */
+const queue: (() => void)[] = [];
+const hist = (op: () => void) => { if (!historyBound) return; if (skipPop) queue.push(op); else op(); };
+// Isi entri diambil saat navigasi terjadi, bukan saat antrean dijalankan.
+const replaceH = () => { const st = histState(); hist(() => history.replaceState(st, '')); };
+const pushH = () => { const st = histState(); hist(() => history.pushState(st, '')); };
+const replacer = () => { const st = histState(); return () => history.replaceState(st, ''); };
+/** Mundurkan riwayat browser n langkah (asinkron), lalu jalankan `then`. */
+function rewind(n: number, then?: () => void): void {
+  hist(() => {
+    if (n <= 0) { then?.(); return; }
+    skipPop = true; afterPop = then ?? null;
+    history.go(-n);
+  });
+  if (!historyBound) then?.();
+}
+function landed(): void {
+  skipPop = false;
+  const f = afterPop; afterPop = null; f?.();
+  while (queue.length && !skipPop) queue.shift()!();
+}
 
 export const useApp = create<AppState>()(persist((set, get) => {
   /** Minta masuk; aksi dan layar sekarang dicatat untuk diulang setelah masuk. */
@@ -68,17 +93,19 @@ export const useApp = create<AppState>()(persist((set, get) => {
       const root = ROOTS.includes(id);
       const stack = root ? [] : opts.replace ? s.stack : [...s.stack, { id: s.cur, params: s.params }];
       set({ cur: id, params, stack, next: isMasuk(id) ? s.next : null });
-      if (historyBound) {
-        if (opts.replace) history.replaceState({ dpn: id }, '');
-        else history.pushState({ dpn: id }, '');
-      }
+      // Riwayat browser selalu sejajar: kedalaman = panjang tumpukan + 1.
+      if (root) rewind(s.stack.length, historyBound ? replacer() : undefined);
+      else if (opts.replace) replaceH();
+      else pushH();
       if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
     },
     back() {
-      const s = get();
-      const prev = s.stack[s.stack.length - 1];
-      if (prev) set({ cur: prev.id, params: prev.params, stack: s.stack.slice(0, -1), next: isMasuk(prev.id) ? s.next : null });
-      else if (s.cur !== 'peta') set({ cur: 'peta', params: {}, stack: [], next: null });
+      if (historyBound && get().stack.length) {
+        if (skipPop) { backState(); rewind(1, replacer()); return; } // riwayat sedang dimundurkan: layar dulu, riwayat menyusul
+        history.back(); return; // popstate yang memundurkan layar
+      }
+      backState();
+      replaceH();
     },
     notify(msg) { set({ toast: { msg, n: (get().toast?.n ?? 0) + 1 } }); },
 
@@ -105,11 +132,14 @@ export const useApp = create<AppState>()(persist((set, get) => {
       const s = get(), L = s.login;
       const auth: Auth = { phone: s.auth?.phone || L.phone, name: L.name.trim() || s.auth?.name || '', prov: L.prov, kab: L.kab, dapil: dapilOf(L.prov, L.kab) };
       const n = s.next;
-      set({ auth, next: null, stack: n?.stack ?? [] });
-      if (n) {
-        get().go(n.id, n.params, { replace: true });
+      if (!n) { set({ auth, next: null }); get().go('peta'); return; }
+      // Kembali ke layar asal; layar-layar masuk dibuang dari riwayat browser, lalu aksi diulang.
+      set({ auth, next: null, cur: n.id, params: n.params, stack: n.stack });
+      const land = replacer();
+      rewind(s.stack.length - n.stack.length, () => {
+        if (historyBound) land();
         if (n.act) (get()[n.act.name] as (...a: string[]) => void)(...n.act.args);
-      } else get().go('peta');
+      });
     },
     ubahDomisili(prov) {
       const s = get();
@@ -121,7 +151,8 @@ export const useApp = create<AppState>()(persist((set, get) => {
       set({ next });
     },
     logout() {
-      set({ ...initialData() });
+      const { cur, params, stack } = get();
+      set({ ...initialData(), cur, params, stack });
       get().go('peta');
       get().notify('Kamu sudah keluar.');
     },
@@ -186,9 +217,47 @@ export const useApp = create<AppState>()(persist((set, get) => {
   };
 }, {
   name: STORAGE_KEY,
+  version: 1,
   storage: createJSONStorage(() => localStorage),
+  migrate: persisted => persisted as Partial<Data>,
+  merge: (persisted, current) => ({ ...current, ...sanitize(persisted) }),
   partialize: s => ({ auth: s.auth, sid: s.sid, sikap: s.sikap, butir: s.butir, putusan: s.putusan, dukungP: s.dukungP, dukungU: s.dukungU, usulanSaya: s.usulanSaya, tagihan: s.tagihan, lapor_: s.lapor_ }),
 }));
+
+/** Mundur satu layar di tumpukan aplikasi (tanpa menyentuh riwayat browser). */
+function backState(): void {
+  const s = useApp.getState();
+  const prev = s.stack[s.stack.length - 1];
+  if (prev) useApp.setState({ cur: prev.id, params: prev.params, stack: s.stack.slice(0, -1), next: isMasuk(prev.id) ? s.next : null });
+  else if (s.cur !== 'peta') useApp.setState({ cur: 'peta', params: {}, stack: [], next: null });
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isStance = (v: unknown): v is Stance => v === 's' || v === 'c' || v === 't';
+const strArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const pick = <T,>(v: unknown, ok: (x: unknown) => x is T): Record<string, T> =>
+  isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x))) as Record<string, T> : {};
+
+/** Data dari localStorage tidak dipercaya: tiap field dicek, yang rusak kembali ke bawaan. */
+export function sanitize(raw: unknown): Partial<Data> {
+  if (!isObj(raw)) return {};
+  const a = raw.auth;
+  const auth = isObj(a) && ['phone', 'name', 'prov', 'kab', 'dapil'].every(k => typeof a[k] === 'string') && DEMO.PROV.includes(a.prov as string)
+    ? (a as unknown as Auth) : null;
+  const usulanSaya = Array.isArray(raw.usulanSaya)
+    ? raw.usulanSaya.filter((u): u is Usulan => isObj(u) && typeof u.id === 'string' && typeof u.judul === 'string' && typeof u.komisi === 'string'
+      && typeof u.support === 'number' && Array.isArray(u.provinces) && typeof u.dari === 'string')
+    : [];
+  return {
+    auth,
+    sid: typeof raw.sid === 'string' && DEMO.sidang.some(x => x.id === raw.sid) ? raw.sid : 's21',
+    sikap: pick(raw.sikap, (x): x is { k: Stance; text: string } => isObj(x) && isStance(x.k) && typeof x.text === 'string'),
+    butir: pick(raw.butir, (x): x is ButirVote => x === 'setuju' || x === 'ubah' || x === 'tolak'),
+    putusan: pick(raw.putusan, isStance),
+    dukungP: strArr(raw.dukungP), dukungU: strArr(raw.dukungU), tagihan: strArr(raw.tagihan), lapor_: strArr(raw.lapor_),
+    usulanSaya,
+  };
+}
 
 /** Untuk tes dan tombol reset: kembalikan semua ke keadaan awal. */
 export function resetApp(): void {
@@ -220,12 +289,15 @@ export function tagihCount(s: Pick<Data, 'tagihan'>, w: Wakil): number {
 /** Sambungkan tombol kembali browser/ponsel ke navigasi aplikasi. */
 export function bindHistory(): () => void {
   historyBound = true;
-  history.replaceState({ dpn: useApp.getState().cur }, '');
-  const onPop = () => {
+  history.replaceState(histState(), '');
+  const onPop = (e: PopStateEvent) => {
+    if (skipPop) { landed(); return; }
     const s = useApp.getState();
-    if (s.stack.length) s.back();
+    const i = typeof e.state?.i === 'number' ? e.state.i : -1;
+    if (i > s.stack.length) { rewind(i - s.stack.length); return; } // tombol maju: abaikan
+    if (s.stack.length) backState();
     else if (s.cur !== 'peta') s.go('peta', {}, { replace: true });
   };
   window.addEventListener('popstate', onPop);
-  return () => { window.removeEventListener('popstate', onPop); historyBound = false; };
+  return () => { window.removeEventListener('popstate', onPop); historyBound = false; skipPop = false; afterPop = null; queue.length = 0; };
 }

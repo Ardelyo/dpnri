@@ -3,6 +3,7 @@ import type { Tally } from '../domain/types';
 import { MAP } from '../data/mapPaths';
 import { provLabel } from '../data/demo';
 import { fillOf } from './fill';
+import { HatchDefs } from './HatchDefs';
 
 /** 38 kursi setengah lingkaran, satu per provinsi, urut barat → timur. */
 export const SEATS = (() => {
@@ -18,6 +19,7 @@ export function Hall({ suara, mine, onProv }: { suara: Record<string, Tally>; mi
   return (
     <div className="mapwrap hall">
       <svg className="map hall" viewBox="210 60 580 300" role="group" aria-label="Ruang sidang 38 kursi, satu kursi per provinsi, barat ke timur">
+        <defs><HatchDefs /></defs>
         {SEATS.map(s => {
           const f = fillOf(suara[s.n]);
           const act = onProv ? () => onProv(s.n) : undefined;
